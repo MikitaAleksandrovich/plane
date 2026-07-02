@@ -4,8 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import type { ReactNode } from "react";
-import { Links, Meta, Outlet, Scripts } from "react-router";
+import { useEffect, type ReactNode } from "react";
+import { Links, Meta, Outlet, Scripts, useLocation } from "react-router";
 import type { LinksFunction } from "react-router";
 import appleTouchIcon from "@/app/assets/favicon/apple-touch-icon.png?url";
 import favicon16 from "@/app/assets/favicon/favicon-16x16.png?url";
@@ -73,6 +73,37 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export default function Root() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname !== "/" || typeof document === "undefined" || !document.body) return;
+    // Temporary CTA copy override until the landing page component is updated.
+    const legacyVariants = ["Try Plane business for 14 days", "Try Plane busienss for 14 days"];
+    const replacementText = "Try plane business for 30 days";
+
+    const replaceButtonCopy = () => {
+      const elements = document.querySelectorAll("a, button");
+      elements.forEach((element) => {
+        legacyVariants.forEach((legacyText) => {
+          if (element.textContent?.includes(legacyText)) {
+            element.childNodes.forEach((node) => {
+              if (node.nodeType === Node.TEXT_NODE && node.textContent?.includes(legacyText)) {
+                node.textContent = node.textContent.replace(legacyText, replacementText);
+              }
+            });
+          }
+        });
+      });
+    };
+
+    replaceButtonCopy();
+
+    const observer = new MutationObserver(replaceButtonCopy);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen bg-canvas">
       <Outlet />
